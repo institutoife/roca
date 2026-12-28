@@ -6,6 +6,7 @@
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ asset('js/session.js') }}" defer></script>
 
     <title>{{ config('app.name', 'Laravel') }}</title>
 
@@ -133,7 +134,7 @@
             }
 
             window.addEventListener('load', function () {
-                navigator.serviceWorker.register('/sw.js').catch(function () {
+                navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {
                     // noop
                 });
             });

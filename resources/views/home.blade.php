@@ -73,8 +73,13 @@
         
         $(document).ready(function() {
                 const status = document.getElementById('status');
-                document.getElementById('formulario').addEventListener('submit', function(event) {
+                document.getElementById('formulario').addEventListener('submit', async function(event) {
                     event.preventDefault(); // Evita que el formulario se envíe de forma predeterminada
+                    try {
+                        await window.RocaSession.refresh();
+                    } catch (error) {
+                        return;
+                    }
                     const formData = new FormData(this); // Obtén los datos del formulario
 
                     // Crea una nueva instancia de XMLHttpRequest

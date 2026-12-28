@@ -437,6 +437,12 @@ return [
     */
 
     'plugins' => [
+        'Session' => [
+            'active' => true,
+            'files' => [
+                ['type' => 'js', 'asset' => true, 'location' => 'js/session.js'],
+            ],
+        ],
         'Datatables' => [
             'active' => false,
             'files' => [

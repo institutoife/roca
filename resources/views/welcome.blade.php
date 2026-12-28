@@ -235,6 +235,12 @@
             margin: 0 0 24px;
         }
 
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
         .hero-card {
             background: var(--card);
             border: 1px solid var(--line);
@@ -414,8 +420,11 @@
             <div>
                 <h2>Una casa para la palabra, la alabanza y la comunión.</h2>
                 <p>Accede a himnos, prédicas, actividades y recursos para fortalecer la fe y la vida en el Serñor.</p>
-                <a class="btn btn-primary" href="{{ route('himnos.index') }}">Explorar himnos</a>
-                <a class="btn btn-ghost" href="{{ route('actividades') }}">Ver actividades</a>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="{{ route('himnos.index') }}">Explorar himnos</a>
+                    <a class="btn btn-ghost" href="{{ route('actividades') }}">Ver actividades</a>
+                    <a class="btn btn-primary" href="{{ route('descargar.ultimo') }}">Descargar último rol</a>
+                </div>
             </div>
             <div class="hero-card">
                 <h3>Itinerarios y recursos</h3>
@@ -510,7 +519,7 @@
         }
 
         window.addEventListener('load', function () {
-            navigator.serviceWorker.register('/sw.js').catch(function () {
+            navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {
                 // noop
             });
         });

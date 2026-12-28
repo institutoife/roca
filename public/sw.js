@@ -1,18 +1,41 @@
-const CACHE_NAME = 'roca-himnos-v1';
+const CACHE_NAME = 'roca-himnos-v2';
+const APP_PATH = new URL('./', self.location.href).pathname.replace(/\/$/, '');
 const BASE_URLS = [
-  '/',
   '/himnos',
   '/iglesias',
   '/coros',
   '/estudios',
   '/actividades'
-];
+].map((path) => APP_PATH + path);
+
+function canCache(url) {
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(APP_PATH + '/')) return false;
+  const path = url.pathname.slice(APP_PATH.length);
+  if (path === '/js/session.js') return false;
+
+  // Nunca guardar login, sesiones, roles, descargas ni formularios administrativos.
+  return /^\/(himnos(?:\/\d+)?|iglesias|coros|estudios|actividades)\/?$/.test(path) ||
+    /^\/(build|vendor|css|js|img|images)\//.test(path);
+}
+
+async function cacheResponse(cache, request, response) {
+  if (response && response.status === 200 && !response.redirected &&
+      !/no-store/i.test(response.headers.get('Cache-Control') || '')) {
+    await cache.put(request, response.clone());
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(BASE_URLS))
+      .then((cache) => Promise.all(BASE_URLS.map(async (url) => {
+        try {
+          await cacheResponse(cache, url, await fetch(url, { cache: 'no-store' }));
+        } catch (error) {
+          // Una página no disponible no debe impedir actualizar el service worker.
+        }
+      })))
       .then(() => self.skipWaiting())
   );
 });
@@ -21,7 +44,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('roca-himnos-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -48,11 +71,10 @@ self.addEventListener('message', (event) => {
       const total = urls.length;
 
       for (let i = 0; i < urls.length; i += 1) {
-        const url = urls[i];
         try {
-          const response = await fetch(url, { cache: 'no-cache' });
-          if (response && response.status === 200) {
-            await cache.put(url, response.clone());
+          const url = new URL(urls[i], self.location.href);
+          if (canCache(url)) {
+            await cacheResponse(cache, url.href, await fetch(url.href, { cache: 'no-store' }));
           }
         } catch (e) {
           // Ignore single failures.
@@ -80,36 +102,19 @@ self.addEventListener('fetch', (event) => {
   }
 
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) {
+  if (!canCache(url)) {
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
-        .then((response) => {
-          if (!response || response.status !== 200) {
-            return response;
-          }
-
-          const shouldCache =
-            event.request.destination === 'document' ||
-            event.request.destination === 'script' ||
-            event.request.destination === 'style' ||
-            event.request.destination === 'image' ||
-            event.request.destination === 'font' ||
-            url.pathname.startsWith('/himnos');
-
-          if (shouldCache) {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
-          }
-
-          return response;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
-  );
+  // Consultar primero al servidor; usar el catálogo guardado cuando no haya conexión.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(event.request);
+      await cacheResponse(cache, event.request, response);
+      return response;
+    } catch (error) {
+      return (await cache.match(event.request)) || Response.error();
+    }
+  })());
 });

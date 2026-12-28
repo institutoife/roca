@@ -41,6 +41,13 @@ Route::get('/inicio', function () {
 
 Auth::routes();
 
+// Siempre se obtiene de la sesión actual; nunca debe guardarse en caché.
+Route::get('session/csrf-token', function (\Illuminate\Http\Request $request) {
+    return response()->json(['token' => $request->session()->token()])
+        ->header('Cache-Control', 'private, no-store, max-age=0')
+        ->header('Vary', 'Cookie');
+})->name('session.csrf-token');
+
 Route::resource('cuentas.detalles', DetalleCuentaController::class)->shallow();
 Route::post('/detallecuentas', [DetalleCuentaController::class, 'store'])->name('detallecuentas.store');
 Route::get('/detallecuentas/reporte', [DetalleCuentaController::class, 'reporte'])->name('detallecuentas.reporte');
@@ -94,6 +101,7 @@ Route::post('/hermano/{hermano}/agregarpapeles', [HermanoController::class, "agr
 // Rutas para mostrar la lista y el formulario de creación
 Route::get('roles', [RolController::class, 'index'])->name('rol.index');
 Route::get('roles/create', [RolController::class, 'create'])->name('rol.create');
+Route::get('roles/ultimo/descargar', [DetallerolController::class, 'descargarUltimo'])->name('descargar.ultimo');
 
 // Rutas para almacenar un nuevo rol y mostrar detalles de un rol
 Route::post('roles/store', [RolController::class, 'store'])->name('rol.store');
@@ -124,8 +132,8 @@ Route::get("sabados",[HermanoController::class,"sabados"])->name("sabados");
 Route::get("domingos",[HermanoController::class,"domingos"])->name("domingos");
 Route::get("predicadores",[HermanoController::class,"predicadores"])->name("predicadores");
 Route::get("participantes",[HermanoController::class,"participantes"])->name("get.participantes");
-Route::get("updateparcipantes",[DetallerolController::class,"updateparcipantes"])->name("update.parcipantes");
-Route::get("deletedetalle",[DetallerolController::class,"deletedetalle"])->name("delete.detalle");
+Route::post("updateparcipantes",[DetallerolController::class,"updateparcipantes"])->name("update.parcipantes");
+Route::post("deletedetalle",[DetallerolController::class,"deletedetalle"])->name("delete.detalle");
 
 Route::get("ministerios",[PistaController::class,"index"])->name("ministerios.index");
 Route::delete('predica/{pista}', [PistaController::class, 'destroy'])->name('pista.destroy');

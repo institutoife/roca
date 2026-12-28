@@ -5,17 +5,18 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
 
 @stop
-@section('title', 'Hermanos')
+@section('title', 'Detalle del rol')
 
 
 @section('content')
     <div class="card">
         
         <div class="card-header d-flex justify-content-between">
-            <a class="btn btn-success" href="{{ route('descargar.rol', $rol->id )}}">Descargar</a>
+            <a class="btn btn-outline-primary" href="{{ route('rol.index') }}">Volver a roles</a>
             <h2>{{ strtoupper($rol->mes." ".$rol->gestion) }}</h2>
         </div>
         <div class="card-body">
+            @include('detallerol.descargas')
             
             @foreach($detalleAgrupados as $grupo)
             <hr>
@@ -65,7 +66,7 @@
                 @endforeach
             </div>
             <div class="card-footer d-flex justify-content-between">
-                <a class="btn btn-success" href="{{ route('descargar.rol', $rol->id )}}">Descargar</a>
+                <a class="btn btn-success" href="#descargas">Opciones de descarga</a>
                 <p>Desarrollado por David Flores</p>
             </div>
         </div>
@@ -128,6 +129,18 @@
     <script>
         $(document).ready(function(){
             let id_detalle;
+            function actualizarDescargas(participantes) {
+                const select = document.getElementById('descarga-hermano');
+                if (!select) return;
+                const seleccionado = select.value;
+                select.replaceChildren(new Option('Seleccione un participante', ''));
+                participantes.forEach(function (hermano) {
+                    select.add(new Option(hermano.nombre + ' ' + hermano.apellidos, hermano.id));
+                });
+                select.value = seleccionado;
+                document.getElementById('controles-descarga').classList.toggle('d-none', participantes.length === 0);
+                document.getElementById('sin-participantes').classList.toggle('d-none', participantes.length > 0);
+            }
             // let fila;
             $("table").on("click",".editar",function(){
                 id_detalle = $(this).closest('tr').attr('id');
@@ -161,16 +174,23 @@
                 });
             })
 
-            $("#actualizar").on("click",function(e){
+            $("#actualizar").on("click",async function(e){
                 e.preventDefault();
+                let token;
+                try {
+                    token = await window.RocaSession.refresh();
+                } catch (error) {
+                    return;
+                }
                 $.ajax({
                     url : "{{ route('update.parcipantes')}}",
                     data:{
+                            _token: token,
                             id_detalle:id_detalle,
                             id_ministro:$('#selectministra').val(),
                             id_presididor:$('#selecpreside').val()
                         },
-                    type : 'GET',
+                    type : 'POST',
                     success : function(respuesta) {
                        // Obtener el contenido HTML de la tabla usando el ID proporcionado
                        $("#formeditarrol").modal("hide");
@@ -179,6 +199,7 @@
                         var celdaministra = fila.find("td:eq(3)");
                         celdapreside.text(respuesta.nuevopreside.nombre+" "+respuesta.nuevopreside.apellidos);
                         celdaministra.text(respuesta.nuevoministro.nombre+" "+respuesta.nuevoministro.apellidos);
+                        actualizarDescargas(respuesta.participantes);
                         Swal.fire({
                             position: "top-end",
                             icon: "success",
@@ -209,20 +230,28 @@
                             confirmButtonText: "Si, Eliminar!",
                             cancelButtonText: "No, cancelar!",
                             reverseButtons: true
-                            }).then((result) => {
+                            }).then(async (result) => {
                             if (result.isConfirmed) {
+                                let token;
+                                try {
+                                    token = await window.RocaSession.refresh();
+                                } catch (error) {
+                                    return;
+                                }
                                 $.ajax({
                                     url : "{{ route('delete.detalle')}}",
                                     data:{
+                                            _token: token,
                                             id_detalle:id_detalle,
                                         },
-                                    type : 'GET',
+                                    type : 'POST',
                                     success : function(respuesta) {
                                         var fila = $("#"+id_detalle);
                                         var celdapreside = fila.find("td:eq(2)");
                                         var celdaministra = fila.find("td:eq(3)");
                                         celdapreside.text(respuesta.nuevopreside.nombre+" "+respuesta.nuevopreside.apellidos);
                                         celdaministra.text(respuesta.nuevoministro.nombre+" "+respuesta.nuevoministro.apellidos);
+                                        actualizarDescargas(respuesta.participantes);
 
                                         swalWithBootstrapButtons.fire({
                                         title: "Borrado!",

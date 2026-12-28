@@ -10,10 +10,10 @@ use App\Models\Hermano;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 
-use Dompdf\Dompdf;
-use Dompdf\Options;
-use Illuminate\Support\Facades\View;
 use App\Http\Requests\RequestAjax;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 
 class DetallerolController extends Controller
 {
@@ -89,14 +89,12 @@ class DetallerolController extends Controller
      */
     public function show(Rol $rol)
     {
-        
-        
-        $detalleAgrupados=$rol->detalles->chunk(4);
-        // $detalleAgrupados = $rol->detalles->filter(function ($detalle) {
-        //     return $detalle->estado == 1;
-        // })->chunk(4);
-        
-        return view("detallerol.show",compact("detalleAgrupados","rol"));
+        abort_unless($rol->estado, 404);
+        $detalleAgrupados = $rol->detalles()->where('estado', 1)
+            ->with(['hermanopreside', 'hermanoministra'])->orderBy('id')->get()->chunk(4);
+        $participantes = $rol->participantesHabilitados()->get();
+
+        return view('detallerol.show', compact('detalleAgrupados', 'rol', 'participantes'));
     }
 
     /**
@@ -126,24 +124,66 @@ class DetallerolController extends Controller
         $detalle->save();
         $nuevoPreside=Hermano::findOrFail(1);
         $nuevoMinistro=Hermano::findOrFail(1);
-        $data=["nuevopreside"=>$nuevoPreside,"nuevoministro"=>$nuevoMinistro];
+        $data = [
+            'nuevopreside' => $nuevoPreside,
+            'nuevoministro' => $nuevoMinistro,
+            'participantes' => $detalle->rol->participantesHabilitados()->get(['id', 'nombre', 'apellidos']),
+        ];
         return response()->json($data);
     }
     
-    public function descargar(Rol $rol){
-        $hermanos=Hermano::has('papeles')->get()->skip(1);
-        
-        $data = [
-            'title' => 'Mi primer PDF',
-            'content' => 'Contenido del PDF...',
-            'rol'=>$rol,
-            'detalleAgrupados'=>$rol->detalles->chunk(4),
-            'hermanos'=>$hermanos,
-        ];
+    public function descargarUltimo(Request $request)
+    {
+        $rol = Rol::conDetalleHabilitado()->latest('id')->first();
 
-        $pdf = PDF::loadView('detallerol.descargarrol', $data);
-    
-        return $pdf->download($rol->mes."_".$rol->gestion.'.pdf');
+        if (! $rol) {
+            return redirect()->route('rol.index')
+                ->with('error', 'No hay roles habilitados con detalle para descargar.');
+        }
+
+        return $this->descargar($request, $rol);
+    }
+
+    public function descargar(Request $request, Rol $rol)
+    {
+        abort_unless($rol->estado, 404);
+        $request->validate(['hermano_id' => ['nullable', 'integer', 'min:1']]);
+
+        $detalles = $rol->detalles()->where('estado', 1)
+            ->with(['hermanopreside', 'hermanoministra'])->orderBy('id')->get();
+
+        if ($detalles->isEmpty()) {
+            return redirect()->route('detallerol.ver', $rol)
+                ->with('error', 'Este rol todavía no tiene detalle para descargar.');
+        }
+
+        $hermanos = $rol->participantesHabilitados()
+            ->when($request->filled('hermano_id'), fn ($query) => $query->whereKey($request->integer('hermano_id')))
+            ->get();
+
+        if ($request->filled('hermano_id') && $hermanos->isEmpty()) {
+            throw ValidationException::withMessages([
+                'hermano_id' => 'Seleccione un hermano habilitado que participe en este rol.',
+            ]);
+        }
+
+        if ($hermanos->isEmpty()) {
+            return redirect()->route('detallerol.ver', $rol)
+                ->with('error', 'Este rol no tiene participantes habilitados para descargar.');
+        }
+
+        $pdf = Pdf::loadView('detallerol.descargarrol', [
+            'rol' => $rol,
+            'detalleAgrupados' => $detalles->chunk(4),
+            'hermanos' => $hermanos,
+        ]);
+        $nombre = Str::slug($rol->mes).'_'.$rol->gestion;
+        if ($request->filled('hermano_id')) {
+            $hermano = $hermanos->first();
+            $nombre .= '_'.Str::slug($hermano->nombre.' '.$hermano->apellidos);
+        }
+
+        return $pdf->download($nombre.'.pdf');
     }
 
 
@@ -154,7 +194,11 @@ class DetallerolController extends Controller
         $detalle->save();
         $nuevoPreside=Hermano::findOrFail($detalle->preside_id);
         $nuevoMinistro=Hermano::findOrFail($detalle->ministra_id);
-        $data=["nuevopreside"=>$nuevoPreside,"nuevoministro"=>$nuevoMinistro];
+        $data = [
+            'nuevopreside' => $nuevoPreside,
+            'nuevoministro' => $nuevoMinistro,
+            'participantes' => $detalle->rol->participantesHabilitados()->get(['id', 'nombre', 'apellidos']),
+        ];
         return response()->json($data);
     }
 }

@@ -23,6 +23,10 @@
             page-break-after: always;
         }
 
+        .page:last-child {
+            page-break-after: auto;
+        }
+
         .header-section {
             text-align: center;
             margin-bottom: 20px;

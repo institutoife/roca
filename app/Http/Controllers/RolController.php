@@ -10,8 +10,12 @@ class RolController extends Controller
 {
     public function index()
     {
-        $roles = Rol::where("estado",1)->get();
-        return view('rol.index', compact('roles'));
+        $roles = Rol::where('estado', 1)->withCount([
+            'detalles' => fn ($query) => $query->where('estado', 1),
+        ])->latest('id')->get();
+        $ultimoRol = $roles->first(fn ($rol) => $rol->detalles_count > 0);
+
+        return view('rol.index', compact('roles', 'ultimoRol'));
     }
 
     public function create()

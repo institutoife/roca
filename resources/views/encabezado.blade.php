@@ -1,3 +1,4 @@
+<script src="{{ asset('js/session.js') }}" defer></script>
 <nav class="navbar navbar-expand-lg navbar-dark fondoTurqueza">
     <div class="container">
         <a class="navbar-brand" href="#">CNSJ</a>
