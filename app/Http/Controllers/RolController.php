@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Rol;
+use App\Models\Himno;
 use App\Http\Requests\StoreRolRequest;
 use App\Http\Requests\UpdateRolRequest;
 
@@ -15,7 +16,10 @@ class RolController extends Controller
             ? $ultimoRol->participantesHabilitados()->get(['id', 'nombre', 'apellidos'])
             : collect();
 
-        return view('welcome', compact('ultimoRol', 'participantes'));
+        $himnosRecientes = Himno::query()->select(['id', 'numero', 'numero_text', 'titulo'])
+            ->latest('created_at')->latest('id')->limit(3)->get();
+
+        return view('welcome', compact('ultimoRol', 'participantes', 'himnosRecientes'));
     }
 
     public function index()

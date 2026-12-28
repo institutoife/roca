@@ -1,670 +1,256 @@
+@php
+    $navigation = [
+        ['Inicio', 'welcome'], ['Himnos', 'himnos.index'], ['Prédicas', 'ministerios.index'],
+        ['Actividades', 'actividades'], ['Coros', 'coros.index'], ['Estudios', 'estudios.index'], ['Iglesias', 'iglesias.index'],
+    ];
+    $resources = [
+        ['Himnos', 'Encuentra himnos cristianos para acompañar tus momentos de alabanza y las reuniones de la iglesia.', 'himnos.index', 'himnos-cristianos', 'Himnarios cerrados, ordenados en una estantería.', 'music', 'Explorar himnos'],
+        ['Prédicas', 'Encuentra mensajes de la Palabra de Dios para fortalecer tu fe y crecer espiritualmente.', 'ministerios.index', 'predicas', 'Una Biblia abierta en un ambiente de lectura y reflexión.', 'mic', 'Ver prédicas'],
+        ['Actividades', 'Consulta las reuniones, actividades y eventos programados para participar junto a los hermanos.', 'actividades', 'actividades-iglesia', 'Participantes tomando notas durante un encuentro de estudio bíblico.', 'calendar', 'Ver actividades'],
+        ['Coros', 'Encuentra coros y cánticos espirituales para alabar al Señor.', 'coros.index', 'coros-cristianos', 'Personas cantando juntas en una reunión cristiana, en una fotografía ilustrativa.', 'music', 'Explorar coros'],
+        ['Estudios bíblicos', 'Profundiza en el conocimiento de las Escrituras mediante enseñanzas y materiales de estudio.', 'estudios.index', 'estudios-biblicos', 'Una persona estudiando la Biblia y escribiendo en su cuaderno.', 'book', 'Ver estudios'],
+        ['Iglesias', 'Conoce las iglesias y comunidades de hermanos disponibles en nuestra plataforma.', 'iglesias.index', 'iglesias', 'Sillas de madera preparadas para una reunión, en una fotografía ilustrativa.', 'church', 'Conocer iglesias'],
+    ];
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es" data-home-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Roca y Coronado</title>
-
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=fraunces:400,600,700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600&display=swap" rel="stylesheet" />
-
-    <style>
-        :root {
-            --primary: rgb(38, 186, 165);
-            --primary-10: rgba(38, 186, 165, 0.12);
-            --secondary: rgb(55, 95, 122);
-            --secondary-15: rgba(55, 95, 122, 0.15);
-            --ink: #1f2a2e;
-            --muted: #6c7b86;
-            --card: #ffffff;
-            --line: #e5eaee;
-            --bg: #f4f7f8;
-            --shadow: 0 24px 48px rgba(16, 26, 32, 0.14);
-        }
-
-        body.night-mode {
-            --ink: #e7eff4;
-            --muted: #98b1bf;
-            --card: #14232e;
-            --line: #1c2f3a;
-            --bg: #0f1b23;
-            --shadow: 0 24px 48px rgba(6, 10, 12, 0.55);
-            --secondary-15: rgba(55, 95, 122, 0.35);
-            --primary-10: rgba(38, 186, 165, 0.18);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: "Space Grotesk", "Segoe UI", Tahoma, sans-serif;
-            color: var(--ink);
-            background: radial-gradient(1200px 600px at 12% 0%, rgba(38, 186, 165, 0.18) 0%, var(--bg) 45%, var(--bg) 100%);
-            min-height: 100vh;
-        }
-
-        body.night-mode {
-            background: radial-gradient(1200px 600px at 12% 0%, rgba(38, 186, 165, 0.2) 0%, var(--bg) 45%, var(--bg) 100%);
-        }
-
-        .wrap {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .wrap::before,
-        .wrap::after {
-            content: "";
-            position: absolute;
-            width: 420px;
-            height: 420px;
-            border-radius: 50%;
-            opacity: 0.4;
-            filter: blur(0);
-            z-index: 0;
-        }
-
-        .wrap::before {
-            background: radial-gradient(circle at 30% 30%, rgba(38, 186, 165, 0.35), transparent 70%);
-            top: -120px;
-            right: -80px;
-        }
-
-        .wrap::after {
-            background: radial-gradient(circle at 30% 30%, rgba(55, 95, 122, 0.4), transparent 70%);
-            bottom: -160px;
-            left: -120px;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 32px 24px 64px;
-            position: relative;
-            z-index: 1;
-        }
-
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 36px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .brand-badge {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--primary) 0%, #3dd6c2 100%);
-            box-shadow: var(--shadow);
-        }
-
-        .brand h1 {
-            font-family: "Fraunces", serif;
-            font-size: 28px;
-            margin: 0;
-            letter-spacing: 0.3px;
-        }
-
-        .brand span {
-            color: var(--muted);
-            font-size: 13px;
-            display: block;
-        }
-
-        .auth {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-block;
-            font-family: inherit;
-            cursor: pointer;
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 999px;
-            border: 1px solid var(--line);
-            font-weight: 600;
-            font-size: 14px;
-            transition: transform 150ms ease, box-shadow 150ms ease;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-            box-shadow: var(--shadow);
-        }
-
-        .btn-ghost {
-            color: #fff;
-            background: var(--secondary);
-            border-color: var(--secondary);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-
-        body.night-mode .btn-ghost {
-            color: #fff;
-            background: var(--secondary);
-            border-color: var(--secondary);
-        }
-
-        body.night-mode .btn-primary {
-            color: #fff;
-            background: var(--primary);
-            border-color: var(--primary);
-        }
-
-        .night-toggle {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            border: 1px solid var(--line);
-            color: var(--secondary);
-            background: var(--card);
-            font-size: 12px;
-            letter-spacing: 0.6px;
-            text-transform: uppercase;
-        }
-
-        .night-toggle:hover {
-            background: var(--secondary-15);
-        }
-
-        .night-indicator {
-            width: 32px;
-            height: 18px;
-            border-radius: 999px;
-            background: var(--secondary-15);
-            position: relative;
-            transition: background 150ms ease;
-        }
-
-        .night-indicator::after {
-            content: "";
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: var(--card);
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            transition: transform 150ms ease;
-        }
-
-        body.night-mode .night-indicator {
-            background: var(--primary-10);
-        }
-
-        body.night-mode .night-indicator::after {
-            transform: translateX(14px);
-        }
-
-        .hero {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 32px;
-            align-items: center;
-            margin-bottom: 40px;
-        }
-
-        .hero h2 {
-            font-family: "Fraunces", serif;
-            font-size: 42px;
-            line-height: 1.1;
-            margin: 0 0 12px;
-        }
-
-        .hero p {
-            color: var(--muted);
-            font-size: 16px;
-            margin: 0 0 24px;
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .hero-card {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 24px;
-            padding: 22px;
-            box-shadow: var(--shadow);
-        }
-
-        .hero-card h3 {
-            margin: 0 0 8px;
-            font-size: 18px;
-        }
-
-        .hero-card p {
-            margin: 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .rol-download {
-            margin-bottom: 28px;
-        }
-
-        .rol-download p {
-            margin-bottom: 16px;
-        }
-
-        .rol-period {
-            color: var(--secondary);
-            text-transform: uppercase;
-        }
-
-        .download-modal {
-            width: min(520px, calc(100% - 32px));
-            max-height: calc(100vh - 32px);
-            overflow-y: auto;
-            border: 1px solid var(--line);
-            border-radius: 20px;
-            padding: 24px;
-            color: var(--ink);
-            background: var(--card);
-            box-shadow: var(--shadow);
-        }
-
-        .download-modal::backdrop {
-            background: rgba(15, 26, 34, 0.65);
-        }
-
-        .modal-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 16px;
-        }
-
-        .modal-heading h2 {
-            margin: 0;
-            font-size: 22px;
-        }
-
-        .modal-close {
-            border: 0;
-            border-radius: 8px;
-            padding: 2px 8px;
-            font-size: 26px;
-            cursor: pointer;
-            color: var(--ink);
-            background: transparent;
-        }
-
-        .download-modal p {
-            color: var(--muted);
-        }
-
-        .download-modal label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-        .download-modal select {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 20px;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            font: inherit;
-            color: var(--ink);
-            background: var(--bg);
-        }
-
-        .download-notice {
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 16px;
-            background: var(--primary-10);
-        }
-
-        .btn:focus-visible,
-        .modal-close:focus-visible,
-        .download-modal select:focus-visible {
-            outline: 3px solid var(--secondary);
-            outline-offset: 3px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-        }
-
-        .card {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(140deg, rgba(255, 255, 255, 0.95) 0%, rgba(245, 250, 251, 0.9) 100%);
-            border: 1px solid var(--line);
-            border-radius: 20px;
-            padding: 22px;
-            text-decoration: none;
-            color: inherit;
-            box-shadow: 0 10px 26px rgba(16, 26, 32, 0.1);
-            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-        }
-
-        .card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: 20px;
-            border: 1px solid transparent;
-            background: linear-gradient(120deg, rgba(38, 186, 165, 0.2), rgba(55, 95, 122, 0.18)) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 180ms ease;
-        }
-
-        .card::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            opacity: 0.8;
-        }
-
-        .card:hover {
-            transform: translateY(-6px) scale(1.01);
-            box-shadow: 0 18px 32px rgba(16, 26, 32, 0.16);
-            border-color: transparent;
-        }
-
-        .card:hover::before {
-            opacity: 1;
-        }
-
-        .card .icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 14px;
-            display: grid;
-            place-items: center;
-            margin-bottom: 14px;
-            color: var(--secondary);
-            font-weight: 700;
-            box-shadow: 0 10px 20px rgba(16, 26, 32, 0.12);
-        }
-
-        .card h4 {
-            margin: 0 0 6px;
-            font-size: 18px;
-        }
-
-        .card p {
-            margin: 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .icon-amber { background: rgba(38, 186, 165, 0.18); }
-        .icon-teal { background: rgba(55, 95, 122, 0.16); }
-        .icon-coral { background: rgba(38, 186, 165, 0.12); }
-        .icon-olive { background: rgba(55, 95, 122, 0.12); }
-        .icon-lilac { background: rgba(38, 186, 165, 0.1); }
-        .icon-sand { background: rgba(55, 95, 122, 0.1); }
-
-        body.night-mode .card,
-        body.night-mode .hero-card {
-            border-color: var(--line);
-        }
-
-        body.night-mode .card {
-            background: linear-gradient(140deg, rgba(20, 35, 46, 0.95) 0%, rgba(18, 28, 36, 0.9) 100%);
-            box-shadow: 0 14px 30px rgba(6, 10, 12, 0.55);
-        }
-
-        body.night-mode .card::after {
-            opacity: 0.9;
-        }
-
-        footer {
-            margin-top: 48px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        @media (max-width: 900px) {
-            .hero {
-                grid-template-columns: 1fr;
-            }
-
-            .grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 640px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hero h2 {
-                font-size: 34px;
-            }
-        }
-    </style>
+    <title>Roca y Coronado | Himnos, prédicas y recursos cristianos</title>
+    <meta name="description" content="Encuentra himnos cristianos, coros, prédicas, estudios bíblicos, actividades de la iglesia y roles de participación en Roca y Coronado.">
+    <meta name="theme-color" content="#375F7A">
+    <link rel="canonical" href="{{ route('welcome') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_BO">
+    <meta property="og:site_name" content="Roca y Coronado">
+    <meta property="og:title" content="Roca y Coronado | Himnos, prédicas y recursos cristianos">
+    <meta property="og:description" content="Un espacio dedicado a la Palabra de Dios, la alabanza, la comunión y el servicio cristiano.">
+    <meta property="og:url" content="{{ route('welcome') }}">
+    <meta property="og:image" content="{{ asset('images/home/presentacion-social.webp') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Biblia abierta sobre una mesa de madera.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roca y Coronado | Recursos cristianos">
+    <meta name="twitter:description" content="La Palabra, la alabanza y la comunión. Explora nuestros recursos cristianos.">
+    <meta name="twitter:image" content="{{ asset('images/home/presentacion-social.webp') }}">
+    <script>
+        try { document.documentElement.dataset.homeTheme = localStorage.getItem('himnoNightMode') === '1' ? 'dark' : 'light'; } catch (error) {}
+    </script>
+    <link rel="preload" href="{{ asset('fonts/home/inter-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/home/lora-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('css/home-public.css') }}?v={{ filemtime(public_path('css/home-public.css')) }}">
+    <script src="{{ asset('js/home-public.js') }}?v={{ filemtime(public_path('js/home-public.js')) }}" defer></script>
+    <script src="{{ asset('js/rol-download.js') }}" defer></script>
 </head>
-<body>
-<div class="wrap">
-    <div class="container">
-        <header>
-            <div class="brand">
-                <div class="brand-badge"></div>
+<body class="home-page">
+<a class="home-skip" href="#contenido">Saltar al contenido</a>
+<header class="home-header">
+    <div class="home-container home-header-inner">
+        <a class="home-brand" href="{{ route('welcome') }}" aria-label="Roca y Coronado, inicio">
+            <span class="home-brand-name">ROCA Y CORONADO</span>
+            <span class="home-brand-subtitle">Centro de recursos y ministerios</span>
+        </a>
+        <nav id="home-navigation" class="home-nav" aria-label="Navegación principal">
+            @foreach($navigation as [$label, $routeName])
+                <a href="{{ route($routeName) }}" @if($routeName === 'welcome') aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
+            <div class="home-mobile-access">
+                @auth
+                    <a class="home-btn home-btn-blue" href="{{ route('home') }}">Panel</a>
+                @else
+                    <a class="home-btn home-btn-blue" href="{{ route('login') }}">Ingresar</a>
+                    @if(Route::has('register'))
+                        <a class="home-btn home-btn-secondary" href="{{ route('register') }}">Registrarme</a>
+                    @endif
+                @endauth
+            </div>
+        </nav>
+        <div class="home-header-tools">
+            <div class="home-header-access home-actions">
+                @auth
+                    <a class="home-btn home-btn-blue" href="{{ route('home') }}"><x-home-icon name="user" /> Panel</a>
+                @else
+                    <a class="home-btn home-btn-secondary" href="{{ route('login') }}">Ingresar</a>
+                    @if(Route::has('register'))
+                        <a class="home-btn home-btn-blue" href="{{ route('register') }}">Registrarme</a>
+                    @endif
+                @endauth
+            </div>
+            <button type="button" class="home-icon-button" data-night aria-pressed="false" aria-label="Activar modo oscuro" title="Activar modo oscuro">
+                <x-home-icon name="moon" class="home-icon home-mode-moon" /><x-home-icon name="sun" class="home-icon home-mode-sun" />
+            </button>
+            <button type="button" class="home-icon-button home-menu-button" data-menu-toggle aria-expanded="false" aria-controls="home-navigation" aria-label="Abrir menú">
+                <x-home-icon name="menu" />
+            </button>
+        </div>
+    </div>
+</header>
+<main id="contenido">
+    <section class="home-container home-hero" aria-labelledby="bienvenida-titulo">
+        <div class="home-hero-copy">
+            <a class="home-quick-rol" href="#ultimo-rol"><x-home-icon name="calendar" /> Ir al rol de participación <x-home-icon name="arrow" /></a>
+            <span class="home-eyebrow">Palabra · Alabanza · Comunión</span>
+            <h1 id="bienvenida-titulo">Una casa para la Palabra, la alabanza y la comunión.</h1>
+            <p class="home-hero-description">Encuentra himnos, coros, prédicas, estudios bíblicos y recursos para fortalecer tu fe, crecer en el conocimiento de la Palabra de Dios y servir al Señor.</p>
+            <div class="home-actions">
+                <a class="home-btn home-btn-primary" href="{{ route('himnos.index') }}"><x-home-icon name="book" /> Explorar himnos</a>
+                <a class="home-btn home-btn-secondary" href="{{ route('actividades') }}">Ver actividades <x-home-icon name="arrow" /></a>
+            </div>
+            <blockquote class="home-hero-quote">
+                <p>«La palabra de Cristo more en abundancia en vosotros».</p>
+                <cite>Colosenses 3:16 — RVR1960</cite>
+            </blockquote>
+        </div>
+        <figure class="home-hero-figure">
+            <x-home-photo name="bienvenida-biblia" alt="Biblia abierta sobre una mesa de madera, iluminada por la luz de una ventana." :hero="true" sizes="(max-width: 699px) calc(100vw - 40px), (max-width: 1599px) 48vw, 635px" />
+        </figure>
+    </section>
+
+    <div class="home-container">
+        @if(session('error'))
+            <div class="home-notice" role="alert">{{ session('error') }}</div>
+        @endif
+        <section class="home-rol" id="ultimo-rol" aria-labelledby="ultimo-rol-titulo">
+            <div class="home-rol-heading">
+                <span class="home-rol-icon"><x-home-icon name="calendar" /></span>
                 <div>
-                    <h1>Roca y Coronado</h1>
-                    <span>Centro de recursos y ministerios</span>
+                    <h2 id="ultimo-rol-titulo">Rol de participación</h2>
+                    <p>Consulta las participaciones programadas y descarga el rol correspondiente.</p>
+                    @if($ultimoRol && $participantes->isNotEmpty())
+                        <span class="home-rol-period"><x-home-icon name="file" /> {{ $ultimoRol->mes }} {{ $ultimoRol->gestion }}</span>
+                    @else
+                        <p><strong>Todavía no hay un rol publicado.</strong></p>
+                    @endif
                 </div>
             </div>
+            @if($ultimoRol && $participantes->isNotEmpty())
+                <div class="home-rol-actions">
+                    <a class="home-btn home-btn-light" href="{{ route('descargar.ultimo') }}"><x-home-icon name="download" /> Descargar todo el rol</a>
+                    <button type="button" class="home-btn home-btn-outline-light" data-abrir-descarga aria-haspopup="dialog" aria-controls="descarga-individual-modal"><x-home-icon name="user" /> Descargar por hermano</button>
+                </div>
+            @endif
+        </section>
+    </div>
 
-            @if (Route::has('login'))
-                <div class="auth">
-                    <button type="button" class="night-toggle" data-night>
-                        <span>Oscuro</span>
-                        <span class="night-indicator" aria-hidden="true"></span>
-                    </button>
+    <section class="home-container home-section" id="recursos" aria-labelledby="recursos-titulo">
+        <div class="home-section-heading">
+            <span class="home-eyebrow">Para aprender, alabar y compartir</span>
+            <h2 id="recursos-titulo">Recursos para tu vida espiritual</h2>
+            <p>Un espacio donde encontrarás herramientas para aprender, alabar, compartir y crecer en el conocimiento de la Palabra de Dios.</p>
+        </div>
+        <div class="home-resource-grid">
+            @foreach($resources as [$title, $description, $routeName, $image, $alt, $icon, $label])
+                <x-home-resource :title="$title" :description="$description" :href="route($routeName)" :image="$image" :alt="$alt" :icon="$icon" :label="$label" />
+            @endforeach
+        </div>
+        <aside class="home-panel" aria-labelledby="panel-titulo">
+            <div class="home-panel-title">
+                <x-home-icon name="user" />
+                <div><h3 id="panel-titulo">Panel de acceso</h3>
                     @auth
-                        <a class="btn btn-primary" href="{{ url('/home') }}">Panel</a>
+                        <p>Accede a las herramientas y opciones disponibles según tu perfil.</p>
                     @else
-                        <a class="btn btn-ghost" href="{{ route('login') }}">Ingresar</a>
-                        @if (Route::has('register'))
-                            <a class="btn btn-primary" href="{{ route('register') }}">Registrarme</a>
-                        @endif
+                        <p>Inicie sesión para acceder al menú de opciones.</p>
                     @endauth
                 </div>
-            @endif
-        </header>
-
-        <section class="hero">
-            <div>
-                <h2>Una casa para la palabra, la alabanza y la comunión.</h2>
-                <p>Accede a himnos, prédicas, actividades y recursos para fortalecer la fe y la vida en el Serñor.</p>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" href="{{ route('himnos.index') }}">Explorar himnos</a>
-                    <a class="btn btn-ghost" href="{{ route('actividades') }}">Ver actividades</a>
-                </div>
             </div>
-            <div class="hero-card">
-                <h3>Itinerarios y recursos</h3>
-                <p>Explora contenidos organizados por temas, letras y ministerios. Todo en un solo lugar.</p>
+            <a class="home-btn home-btn-secondary" href="{{ auth()->check() ? route('home') : route('login') }}">Acceder al panel <x-home-icon name="arrow" /></a>
+        </aside>
+    </section>
+
+    <section class="home-editorial-band home-section" aria-labelledby="palabra-titulo">
+        <div class="home-container home-editorial">
+            <div class="home-editorial-photo"><x-home-photo name="palabra-de-dios" alt="Una Biblia abierta en un ambiente tranquilo de lectura." sizes="(max-width: 699px) calc(100vw - 40px), 46vw" /></div>
+            <div class="home-editorial-copy">
+                <span class="home-eyebrow">La Palabra de Dios</span>
+                <h2 id="palabra-titulo">Crezcamos en el conocimiento de la Palabra</h2>
+                <p>La Palabra de Dios es nuestra guía para la vida cristiana. A través de las prédicas y los estudios bíblicos podemos fortalecer nuestra fe, aprender sus enseñanzas y aplicarlas en nuestra vida diaria.</p>
+                <blockquote><p>«Lámpara es a mis pies tu palabra, y lumbrera a mi camino».</p><cite>Salmos 119:105 — RVR1960</cite></blockquote>
+                <div class="home-actions"><a class="home-btn home-btn-blue" href="{{ route('estudios.index') }}">Explorar estudios</a><a class="home-btn home-btn-secondary" href="{{ route('ministerios.index') }}">Ver prédicas <x-home-icon name="arrow" /></a></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-container home-section home-editorial home-editorial-reverse" aria-labelledby="alabanza-titulo">
+        <div class="home-editorial-photo"><x-home-photo name="alabanza" alt="Reunión de alabanza con personas cantando; fotografía ilustrativa de la comunión cristiana." sizes="(max-width: 699px) calc(100vw - 40px), 46vw" /></div>
+        <div class="home-editorial-copy">
+            <span class="home-eyebrow">Alabanza y adoración</span>
+            <h2 id="alabanza-titulo">Alabemos juntos al Señor</h2>
+            <p>Los himnos y cánticos espirituales nos permiten expresar nuestra gratitud, alabar a Dios y edificarnos unos a otros. Encuentra recursos para las reuniones de la iglesia y tus momentos personales de alabanza.</p>
+            <blockquote><p>«Cantad alegres a Dios, habitantes de toda la tierra».</p><cite>Salmos 100:1 — RVR1960</cite></blockquote>
+            <div class="home-actions"><a class="home-btn home-btn-blue" href="{{ route('himnos.index') }}">Ver himnos</a><a class="home-btn home-btn-secondary" href="{{ route('coros.index') }}">Ver coros <x-home-icon name="arrow" /></a></div>
+        </div>
+    </section>
+
+    <section class="home-editorial-band home-section" aria-labelledby="comunion-titulo">
+        <div class="home-container home-editorial">
+            <div class="home-editorial-photo"><x-home-photo name="comunion-cristiana" alt="Manos junto a una Biblia abierta durante un intercambio de estudio y reflexión." sizes="(max-width: 699px) calc(100vw - 40px), 46vw" /></div>
+            <div class="home-editorial-copy">
+                <span class="home-eyebrow">Comunión y servicio</span>
+                <h2 id="comunion-titulo">Unidos en la comunión y el servicio</h2>
+                <p>La vida cristiana también se fortalece compartiendo con los hermanos, perseverando juntos en la oración y participando en las actividades de la iglesia. Consulta las reuniones y conoce las comunidades disponibles en Roca y Coronado.</p>
+                <blockquote><p>«Y perseveraban en la doctrina de los apóstoles, en la comunión unos con otros, en el partimiento del pan y en las oraciones».</p><cite>Hechos 2:42 — RVR1960</cite></blockquote>
+                <div class="home-actions"><a class="home-btn home-btn-blue" href="{{ route('actividades') }}">Ver actividades</a><a class="home-btn home-btn-secondary" href="{{ route('iglesias.index') }}">Conocer iglesias <x-home-icon name="arrow" /></a></div>
+            </div>
+        </div>
+    </section>
+
+    @if($himnosRecientes->isNotEmpty())
+        <section class="home-container home-section" aria-labelledby="recientes-titulo">
+            <div class="home-section-heading"><span class="home-eyebrow">Para seguir descubriendo</span><h2 id="recientes-titulo">Recursos recientes</h2><p>Últimos himnos incorporados a nuestro catálogo público.</p></div>
+            <div class="home-recent-grid">
+                @foreach($himnosRecientes as $himno)
+                    <a class="home-recent" href="{{ route('himnos.show', $himno) }}">
+                        <x-home-icon name="music" />
+                        <div><span class="home-recent-label">Himno @if($himno->numero_text || $himno->numero) {{ $himno->numero_text ?: $himno->numero }} @endif</span><h3>{{ $himno->titulo }}</h3><span class="home-text-link">Ver himno <x-home-icon name="arrow" /></span></div>
+                    </a>
+                @endforeach
             </div>
         </section>
+    @endif
 
-        <section class="hero-card rol-download" id="ultimo-rol" aria-labelledby="ultimo-rol-titulo">
-            <h3 id="ultimo-rol-titulo">Último rol</h3>
-            @if(session('error'))
-                <div class="download-notice" role="alert">{{ session('error') }}</div>
-            @endif
-            @if($ultimoRol && $participantes->isNotEmpty())
-                <p class="rol-period">{{ $ultimoRol->mes }} {{ $ultimoRol->gestion }}</p>
-                <p>Descargue el rol completo o elija el rol de un hermano participante.</p>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" href="{{ route('descargar.ultimo') }}">Descargar todo el rol</a>
-                    <button type="button" class="btn btn-ghost" data-abrir-descarga aria-haspopup="dialog" aria-controls="descarga-individual-modal">
-                        Descargar por hermano
-                    </button>
-                </div>
-            @else
-                <p>Todavía no hay un rol con participantes habilitados disponible para descargar.</p>
-            @endif
-        </section>
+    <section class="home-container home-section" aria-labelledby="invitacion-titulo">
+        <div class="home-cta"><span class="home-eyebrow">Un espacio para crecer juntos</span><h2 id="invitacion-titulo">La fe se nutre cada día.</h2><p>Una lectura, un himno, un tiempo compartido. Encuentra recursos para acompañar tu caminar con el Señor.</p><div class="home-actions"><a class="home-btn home-btn-primary" href="{{ route('himnos.index') }}">Explorar himnos <x-home-icon name="arrow" /></a><a class="home-btn home-btn-secondary" href="#recursos">Ver todos los recursos</a></div></div>
+    </section>
+</main>
 
-        <section class="grid">
-            <a class="card" href="{{ route('himnos.index') }}">
-                <div class="icon icon-amber">
-                    <span>H</span>
-                </div>
-                <h4>Himnos</h4>
-                <p>Letra por estrofas, coro y datos del himno.</p>
-            </a>
-
-            <a class="card" href="{{ route('ministerios.index') }}">
-                <div class="icon icon-teal">
-                    <span>P</span>
-                </div>
-                <h4>Predicas</h4>
-                <p>Escucha y comparte mensajes del ministerio.</p>
-            </a>
-
-            <a class="card" href="{{ route('actividades') }}">
-                <div class="icon icon-coral">
-                    <span>A</span>
-                </div>
-                <h4>Actividades</h4>
-                <p>Calendario de reuniones y eventos especiales.</p>
-            </a>
-
-            <a class="card" href="{{ route('coros.index') }}">
-                <div class="icon icon-olive">
-                    <span>C</span>
-                </div>
-                <h4>Coros</h4>
-                <p>Seccion para coros y canticos breves.</p>
-            </a>
-
-            <a class="card" href="{{ route('estudios.index') }}">
-                <div class="icon icon-lilac">
-                    <span>E</span>
-                </div>
-                <h4>Estudios</h4>
-                <p>Material de estudio y guias tematicas.</p>
-            </a>
-            <a class="card" href="{{ route('iglesias.index') }}">
-                <div class="icon icon-lilac">
-                    <span>I</span>
-                </div>
-                <h4>Iglesias</h4>
-                <p>Información sobre iglesias y comunidades.</p>
-            </a>
-
-            <a class="card" href="{{ auth()->check() ? route('home') : route('login') }}">
-                <div class="icon icon-sand">
-                    <span>L</span>
-                </div>
-                <h4>Panel</h4>
-                @auth
-                    <p>Administración y menú de opciones.</p>
-                @else
-                    <p>Inicie sesión para acceder al menú de opciones.</p>
-                @endauth
-            </a>
-        </section>
-
-        <footer>
-            Roca y Coronado · Comunidad, alabanza y servicio.
-        </footer>
+<footer class="home-footer">
+    <div class="home-container">
+        <div class="home-footer-grid">
+            <div class="home-footer-identity"><a class="home-brand" href="{{ route('welcome') }}"><span class="home-brand-name">ROCA Y CORONADO</span><span class="home-brand-subtitle">Centro de recursos y ministerios</span></a><p class="home-footer-description">Un espacio dedicado a la Palabra de Dios, la alabanza, la comunión y el servicio cristiano.</p></div>
+            <div><h3>Recursos</h3><ul><li><a href="{{ route('himnos.index') }}">Himnos</a></li><li><a href="{{ route('coros.index') }}">Coros</a></li><li><a href="{{ route('ministerios.index') }}">Prédicas</a></li><li><a href="{{ route('estudios.index') }}">Estudios bíblicos</a></li></ul></div>
+            <div><h3>Comunidad</h3><ul><li><a href="{{ route('actividades') }}">Actividades</a></li><li><a href="{{ route('iglesias.index') }}">Iglesias</a></li><li><a href="#ultimo-rol">Rol de participación</a></li></ul></div>
+            <div><h3>Acceso</h3><ul>@guest<li><a href="{{ route('login') }}">Ingresar</a></li>@if(Route::has('register'))<li><a href="{{ route('register') }}">Registrarme</a></li>@endif @endguest<li><a href="{{ auth()->check() ? route('home') : route('login') }}">Panel</a></li></ul></div>
+        </div>
+        <blockquote class="home-footer-quote"><p>«Hágase todo decentemente y con orden».</p><cite>1 Corintios 14:40 — RVR1960</cite></blockquote>
+        <div class="home-footer-bottom"><p>© {{ now()->year }} Roca y Coronado — Comunidad, alabanza y servicio.</p><p class="home-footer-credits">Fotografías ilustrativas de <a href="https://www.pexels.com/license/" rel="noopener noreferrer" target="_blank">Pexels</a>; no corresponden a congregaciones de Roca y Coronado.</p></div>
     </div>
-</div>
+</footer>
 
 @if($ultimoRol && $participantes->isNotEmpty())
     <dialog id="descarga-individual-modal" class="download-modal" aria-labelledby="descarga-individual-titulo" aria-describedby="descarga-individual-descripcion" data-open="{{ $errors->has('hermano_id') ? 'true' : 'false' }}">
-        <div class="modal-heading">
-            <h2 id="descarga-individual-titulo">Descargar rol de un hermano</h2>
-            <button type="button" class="modal-close" data-cerrar-descarga aria-label="Cerrar">&times;</button>
+        <div class="home-modal-header"><div><h2 id="descarga-individual-titulo">Descargar rol por hermano</h2><span class="home-modal-period">{{ $ultimoRol->mes }} {{ $ultimoRol->gestion }}</span></div><button type="button" class="modal-close" data-cerrar-descarga aria-label="Cerrar"><x-home-icon name="close" /></button></div>
+        <div class="home-modal-content">
+            <p id="descarga-individual-descripcion">Seleccione un hermano habilitado que participe en este rol.</p>
+            @error('hermano_id')<div class="home-notice" role="alert">{{ $message }}</div>@enderror
+            <form action="{{ route('descargar.ultimo') }}" method="GET">
+                <div data-hermano-search-field hidden><label for="buscar-hermano">Buscar hermano</label><div class="home-search-label"><x-home-icon name="search" /><input type="search" id="buscar-hermano" data-hermano-search placeholder="Nombre o apellido" autocomplete="off" aria-controls="descarga-publica-hermano"></div><p class="home-search-status" data-hermano-search-status role="status" aria-live="polite"></p></div>
+                <label for="descarga-publica-hermano">Hermano participante</label>
+                <select id="descarga-publica-hermano" name="hermano_id" required autofocus>
+                    <option value="">Seleccione un hermano</option>
+                    @foreach($participantes as $participante)
+                        <option value="{{ $participante->id }}" @selected(old('hermano_id') == $participante->id)>{{ $participante->nombre }} {{ $participante->apellidos }}</option>
+                    @endforeach
+                </select>
+                <div class="home-actions"><button type="submit" class="home-btn home-btn-primary"><x-home-icon name="download" /> Descargar PDF</button><button type="button" class="home-btn home-btn-secondary" data-cerrar-descarga>Cancelar</button></div>
+            </form>
         </div>
-        <p id="descarga-individual-descripcion">{{ $ultimoRol->mes }} {{ $ultimoRol->gestion }}. Seleccione un hermano habilitado que participe en este rol.</p>
-        @error('hermano_id')
-            <div class="download-notice" role="alert">{{ $message }}</div>
-        @enderror
-        <form action="{{ route('descargar.ultimo') }}" method="GET">
-            <label for="descarga-publica-hermano">Hermano participante</label>
-            <select id="descarga-publica-hermano" name="hermano_id" required autofocus>
-                <option value="">Seleccione un hermano</option>
-                @foreach($participantes as $participante)
-                    <option value="{{ $participante->id }}" @selected(old('hermano_id') == $participante->id)>
-                        {{ $participante->nombre }} {{ $participante->apellidos }}
-                    </option>
-                @endforeach
-            </select>
-            <div class="hero-actions">
-                <button type="submit" class="btn btn-primary">Descargar PDF</button>
-                <button type="button" class="btn btn-ghost" data-cerrar-descarga>Cancelar</button>
-            </div>
-        </form>
     </dialog>
 @endif
-<script src="{{ asset('js/rol-download.js') }}" defer></script>
-
 <script>
-    (function () {
-        var nightKey = 'himnoNightMode';
-        var nightBtn = document.querySelector('[data-night]');
-
-        if (localStorage.getItem(nightKey) === '1') {
-            document.body.classList.add('night-mode');
-        }
-
-        if (nightBtn) {
-            nightBtn.addEventListener('click', function () {
-                document.body.classList.toggle('night-mode');
-                localStorage.setItem(nightKey, document.body.classList.contains('night-mode') ? '1' : '0');
-            });
-        }
-    })();
-</script>
-<script>
-    (function () {
-        if (!('serviceWorker' in navigator)) {
-            return;
-        }
-
-        window.addEventListener('load', function () {
-            navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {
-                // noop
-            });
-        });
-    })();
+    if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {}); }); }
 </script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "license": "https://www.pexels.com/license/",
+  "usage": "Fotografías ilustrativas. No representan congregaciones de Roca y Coronado ni implican respaldo de las personas fotografiadas.",
+  "photos": [
+    {"name":"bienvenida-biblia","author":"Bounthan Lee","source":"https://www.pexels.com/photo/a-bible-on-brown-wooden-table-5243951/","width":1400,"height":933},
+    {"name":"himnos-cristianos","author":"Pixabay","source":"https://www.pexels.com/photo/gotteslob-book-shelf-161053/","width":800,"height":534},
+    {"name":"predicas","author":"Tara Winstead","source":"https://www.pexels.com/photo/person-holding-white-book-page-8383490/","width":800,"height":534},
+    {"name":"actividades-iglesia","author":"Tosin Superson","source":"https://www.pexels.com/photo/focused-bible-study-session-with-notes-and-pens-30356541/","width":800,"height":534},
+    {"name":"coros-cristianos","author":"Israel Torres","source":"https://www.pexels.com/photo/group-of-people-standing-and-praying-in-a-church-24023646/","width":800,"height":534},
+    {"name":"estudios-biblicos","author":"Tima Miroshnichenko","source":"https://www.pexels.com/photo/a-man-reading-bible-and-writing-on-notebook-5206091/","width":800,"height":534},
+    {"name":"iglesias","author":"Jan van der Wolf","source":"https://www.pexels.com/photo/empty-wooden-chairs-in-a-church-6555635/","width":800,"height":534},
+    {"name":"palabra-de-dios","author":"Nicole Finkel","source":"https://www.pexels.com/photo/close-up-of-open-bible-on-table-11696719/","width":1000,"height":667},
+    {"name":"alabanza","author":"Caleb Oquendo","source":"https://www.pexels.com/photo/congregation-worshiping-during-church-service-34623696/","width":1000,"height":667},
+    {"name":"comunion-cristiana","source":"https://www.pexels.com/photo/hands-reading-a-bible-at-a-study-group-34612053/","width":1000,"height":667}
+  ]
+}

@@ -4,7 +4,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "test:js": "node --test tests/js/session.test.cjs tests/js/service-worker.test.cjs tests/js/rol-download.test.cjs"
+        "test:js": "node --test tests/js/session.test.cjs tests/js/service-worker.test.cjs tests/js/rol-download.test.cjs tests/js/home-public.test.cjs"
     },
     "devDependencies": {
         "@popperjs/core": "^2.11.6",
