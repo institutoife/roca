@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -57,7 +58,12 @@ class SessionProtectionTest extends TestCase
 
     public function test_login_and_forms_load_the_session_script_and_cannot_be_cached(): void
     {
-        foreach (['login', 'register', 'rol.create', 'papel.create'] as $route) {
+        foreach (['login', 'register'] as $route) {
+            $response = $this->get(route($route))->assertOk()->assertSee('js/session.js');
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        }
+        $this->actingAs(User::factory()->make(['id' => 1]));
+        foreach (['rol.create', 'papel.create'] as $route) {
             $response = $this->get(route($route))->assertOk()->assertSee('js/session.js');
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         }
@@ -65,6 +71,7 @@ class SessionProtectionTest extends TestCase
 
     public function test_role_edits_are_not_allowed_through_get_or_without_a_token(): void
     {
+        $this->actingAs(User::factory()->make(['id' => 1]));
         foreach (['update.parcipantes', 'delete.detalle'] as $route) {
             $this->get(route($route))->assertStatus(405);
             $this->postJson(route($route))->assertStatus(419);

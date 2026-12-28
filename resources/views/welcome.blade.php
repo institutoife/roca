@@ -129,6 +129,9 @@
         }
 
         .btn {
+            display: inline-block;
+            font-family: inherit;
+            cursor: pointer;
             text-decoration: none;
             padding: 10px 16px;
             border-radius: 999px;
@@ -258,6 +261,93 @@
             margin: 0;
             color: var(--muted);
             font-size: 14px;
+        }
+
+        .rol-download {
+            margin-bottom: 28px;
+        }
+
+        .rol-download p {
+            margin-bottom: 16px;
+        }
+
+        .rol-period {
+            color: var(--secondary);
+            text-transform: uppercase;
+        }
+
+        .download-modal {
+            width: min(520px, calc(100% - 32px));
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 24px;
+            color: var(--ink);
+            background: var(--card);
+            box-shadow: var(--shadow);
+        }
+
+        .download-modal::backdrop {
+            background: rgba(15, 26, 34, 0.65);
+        }
+
+        .modal-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .modal-heading h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .modal-close {
+            border: 0;
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 26px;
+            cursor: pointer;
+            color: var(--ink);
+            background: transparent;
+        }
+
+        .download-modal p {
+            color: var(--muted);
+        }
+
+        .download-modal label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .download-modal select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font: inherit;
+            color: var(--ink);
+            background: var(--bg);
+        }
+
+        .download-notice {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+            background: var(--primary-10);
+        }
+
+        .btn:focus-visible,
+        .modal-close:focus-visible,
+        .download-modal select:focus-visible {
+            outline: 3px solid var(--secondary);
+            outline-offset: 3px;
         }
 
         .grid {
@@ -423,13 +513,31 @@
                 <div class="hero-actions">
                     <a class="btn btn-primary" href="{{ route('himnos.index') }}">Explorar himnos</a>
                     <a class="btn btn-ghost" href="{{ route('actividades') }}">Ver actividades</a>
-                    <a class="btn btn-primary" href="{{ route('descargar.ultimo') }}">Descargar último rol</a>
                 </div>
             </div>
             <div class="hero-card">
                 <h3>Itinerarios y recursos</h3>
                 <p>Explora contenidos organizados por temas, letras y ministerios. Todo en un solo lugar.</p>
             </div>
+        </section>
+
+        <section class="hero-card rol-download" id="ultimo-rol" aria-labelledby="ultimo-rol-titulo">
+            <h3 id="ultimo-rol-titulo">Último rol</h3>
+            @if(session('error'))
+                <div class="download-notice" role="alert">{{ session('error') }}</div>
+            @endif
+            @if($ultimoRol && $participantes->isNotEmpty())
+                <p class="rol-period">{{ $ultimoRol->mes }} {{ $ultimoRol->gestion }}</p>
+                <p>Descargue el rol completo o elija el rol de un hermano participante.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="{{ route('descargar.ultimo') }}">Descargar todo el rol</a>
+                    <button type="button" class="btn btn-ghost" data-abrir-descarga aria-haspopup="dialog" aria-controls="descarga-individual-modal">
+                        Descargar por hermano
+                    </button>
+                </div>
+            @else
+                <p>Todavía no hay un rol con participantes habilitados disponible para descargar.</p>
+            @endif
         </section>
 
         <section class="grid">
@@ -480,12 +588,16 @@
                 <p>Información sobre iglesias y comunidades.</p>
             </a>
 
-            <a class="card" href="{{ url('/home') }}">
+            <a class="card" href="{{ auth()->check() ? route('home') : route('login') }}">
                 <div class="icon icon-sand">
                     <span>L</span>
                 </div>
                 <h4>Panel</h4>
-                <p>Administracion y contenido interno.</p>
+                @auth
+                    <p>Administración y menú de opciones.</p>
+                @else
+                    <p>Inicie sesión para acceder al menú de opciones.</p>
+                @endauth
             </a>
         </section>
 
@@ -494,6 +606,35 @@
         </footer>
     </div>
 </div>
+
+@if($ultimoRol && $participantes->isNotEmpty())
+    <dialog id="descarga-individual-modal" class="download-modal" aria-labelledby="descarga-individual-titulo" aria-describedby="descarga-individual-descripcion" data-open="{{ $errors->has('hermano_id') ? 'true' : 'false' }}">
+        <div class="modal-heading">
+            <h2 id="descarga-individual-titulo">Descargar rol de un hermano</h2>
+            <button type="button" class="modal-close" data-cerrar-descarga aria-label="Cerrar">&times;</button>
+        </div>
+        <p id="descarga-individual-descripcion">{{ $ultimoRol->mes }} {{ $ultimoRol->gestion }}. Seleccione un hermano habilitado que participe en este rol.</p>
+        @error('hermano_id')
+            <div class="download-notice" role="alert">{{ $message }}</div>
+        @enderror
+        <form action="{{ route('descargar.ultimo') }}" method="GET">
+            <label for="descarga-publica-hermano">Hermano participante</label>
+            <select id="descarga-publica-hermano" name="hermano_id" required autofocus>
+                <option value="">Seleccione un hermano</option>
+                @foreach($participantes as $participante)
+                    <option value="{{ $participante->id }}" @selected(old('hermano_id') == $participante->id)>
+                        {{ $participante->nombre }} {{ $participante->apellidos }}
+                    </option>
+                @endforeach
+            </select>
+            <div class="hero-actions">
+                <button type="submit" class="btn btn-primary">Descargar PDF</button>
+                <button type="button" class="btn btn-ghost" data-cerrar-descarga>Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+@endif
+<script src="{{ asset('js/rol-download.js') }}" defer></script>
 
 <script>
     (function () {

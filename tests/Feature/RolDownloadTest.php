@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Detallerol;
 use App\Models\Hermano;
 use App\Models\Rol;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,7 @@ class RolDownloadTest extends TestCase
         ]);
         DB::table('papels')->insert(['id' => 1, 'papel' => 'PRESIDE']);
         Hermano::factory()->create(['id' => 1, 'nombre' => 'SIN', 'apellidos' => 'ASIGNAR']);
+        $this->actingAs(User::factory()->create());
     }
 
     private function participante(array $attributes = []): Hermano
@@ -141,7 +143,7 @@ class RolDownloadTest extends TestCase
     public function test_empty_or_disabled_role_has_no_pdf_and_index_handles_no_roles(): void
     {
         $this->get(route('rol.index'))->assertOk()->assertDontSee('Descargar último rol');
-        $this->get(route('descargar.ultimo'))->assertRedirect(route('rol.index'))->assertSessionHas('error');
+        $this->get(route('descargar.ultimo'))->assertRedirect(route('welcome'))->assertSessionHas('error');
         $vacio = $this->rol();
         $this->get(route('descargar.rol', $vacio))->assertRedirect(route('detallerol.ver', $vacio));
         $inactivo = $this->rol(['estado' => 0]);
@@ -195,5 +197,72 @@ class RolDownloadTest extends TestCase
 
         $this->postJson(route('delete.detalle'), ['id_detalle' => $detalle->id])
             ->assertOk()->assertJsonCount(0, 'participantes');
+    }
+
+    public function test_guests_can_download_the_complete_latest_role_from_the_homepage(): void
+    {
+        $this->app['auth']->guard()->logout();
+        $a = $this->participante(['nombre' => 'Ana', 'apellidos' => 'Activa']);
+        $b = $this->participante();
+        $ultimo = $this->rol();
+        $this->detalle($ultimo, $a, $b);
+        $inactivo = $this->participante(['estado' => 0]);
+        $this->detalle($ultimo, $a, $inactivo);
+        $sinTurno = $this->participante();
+        $this->rol(); // Un rol nuevo sin detalle no reemplaza al último disponible.
+
+        $this->get(route('welcome'))->assertOk()
+            ->assertViewHas('ultimoRol', fn ($rol) => $rol->id === $ultimo->id)
+            ->assertViewHas('participantes', fn ($items) => $items->pluck('id')->sort()->values()->all() === [$a->id, $b->id])
+            ->assertSee('Descargar todo el rol')->assertSee('Descargar por hermano')
+            ->assertSee('<dialog id="descarga-individual-modal"', false)
+            ->assertSee('name="hermano_id" required', false)
+            ->assertSee('action="'.route('descargar.ultimo').'" method="GET"', false)
+            ->assertSee('Inicie sesión para acceder al menú de opciones.');
+        $this->esperaPdf([$a->id, $b->id], 2, 'diciembre_2026.pdf');
+        $this->get(route('descargar.ultimo'))->assertOk();
+        $this->assertGuest();
+    }
+
+    public function test_guests_can_download_an_individual_latest_role_without_logging_in(): void
+    {
+        $this->app['auth']->guard()->logout();
+        $a = $this->participante(['nombre' => 'Ana', 'apellidos' => 'Activa']);
+        $b = $this->participante();
+        $rol = $this->rol();
+        $this->detalle($rol, $a, $b);
+        $this->esperaPdf([$a->id], 1, 'diciembre_2026_ana-activa.pdf');
+
+        $this->get(route('descargar.ultimo', ['hermano_id' => $a->id]))->assertOk();
+        $this->assertGuest();
+    }
+
+    public function test_invalid_public_selections_return_to_the_homepage_and_reopen_the_modal(): void
+    {
+        $this->app['auth']->guard()->logout();
+        $a = $this->participante();
+        $inactivo = $this->participante(['estado' => 0]);
+        $sinTurno = $this->participante();
+        $rol = $this->rol();
+        $this->detalle($rol, $a, $inactivo);
+        Pdf::shouldReceive('loadView')->never();
+
+        foreach ([1, $inactivo->id, $sinTurno->id, 9999, 'incorrecto'] as $id) {
+            $this->get(route('descargar.ultimo', ['hermano_id' => $id]))
+                ->assertRedirect(route('welcome'))->assertSessionHasErrors('hermano_id');
+            $this->get(route('welcome'))->assertOk()->assertSee('data-open="true"', false);
+        }
+        $this->assertGuest();
+    }
+
+    public function test_public_download_without_available_roles_or_participants_stays_public(): void
+    {
+        $this->app['auth']->guard()->logout();
+        $this->get(route('welcome'))->assertOk()->assertDontSee('<dialog', false);
+        $this->get(route('descargar.ultimo'))->assertRedirect(route('welcome'))->assertSessionHas('error');
+        $rol = $this->rol();
+        $this->detalle($rol, Hermano::find(1), Hermano::find(1));
+        $this->get(route('descargar.ultimo'))->assertRedirect(route('welcome'))->assertSessionHas('error');
+        $this->get(route('welcome'))->assertOk()->assertDontSee('<dialog', false);
     }
 }

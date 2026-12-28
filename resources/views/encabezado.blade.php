@@ -16,6 +16,11 @@
                 <li class="nav-item">
                     <a class="nav-link textoLinks" href="/">Inicio</a>
                 </li>
+                @auth
+                    <li class="nav-item">
+                        <a class="nav-link textoLinks" href="{{ route('home') }}">Panel y opciones</a>
+                    </li>
+                @endauth
             </ul>
             {{-- <form class="form-inline my-2 my-lg-0" action="{{ route('search') }}" method="GET">
                 <input class="form-control mr-sm-2" type="search" placeholder="Buscar" aria-label="Buscar" name="query">

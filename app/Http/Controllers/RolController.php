@@ -8,6 +8,16 @@ use App\Http\Requests\UpdateRolRequest;
 
 class RolController extends Controller
 {
+    public function portada()
+    {
+        $ultimoRol = Rol::conDetalleHabilitado()->latest('id')->first();
+        $participantes = $ultimoRol
+            ? $ultimoRol->participantesHabilitados()->get(['id', 'nombre', 'apellidos'])
+            : collect();
+
+        return view('welcome', compact('ultimoRol', 'participantes'));
+    }
+
     public function index()
     {
         $roles = Rol::where('estado', 1)->withCount([

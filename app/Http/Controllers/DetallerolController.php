@@ -137,23 +137,31 @@ class DetallerolController extends Controller
         $rol = Rol::conDetalleHabilitado()->latest('id')->first();
 
         if (! $rol) {
-            return redirect()->route('rol.index')
+            return redirect()->route('welcome')
                 ->with('error', 'No hay roles habilitados con detalle para descargar.');
         }
 
-        return $this->descargar($request, $rol);
+        try {
+            return $this->descargar($request, $rol);
+        } catch (ValidationException $exception) {
+            // Los errores de una descarga pública también vuelven a la portada.
+            $exception->redirectTo(route('welcome'));
+            throw $exception;
+        }
     }
 
     public function descargar(Request $request, Rol $rol)
     {
         abort_unless($rol->estado, 404);
         $request->validate(['hermano_id' => ['nullable', 'integer', 'min:1']]);
+        $retorno = $request->routeIs('descargar.ultimo')
+            ? route('welcome') : route('detallerol.ver', $rol);
 
         $detalles = $rol->detalles()->where('estado', 1)
             ->with(['hermanopreside', 'hermanoministra'])->orderBy('id')->get();
 
         if ($detalles->isEmpty()) {
-            return redirect()->route('detallerol.ver', $rol)
+            return redirect($retorno)
                 ->with('error', 'Este rol todavía no tiene detalle para descargar.');
         }
 
@@ -168,7 +176,7 @@ class DetallerolController extends Controller
         }
 
         if ($hermanos->isEmpty()) {
-            return redirect()->route('detallerol.ver', $rol)
+            return redirect($retorno)
                 ->with('error', 'Este rol no tiene participantes habilitados para descargar.');
         }
 
